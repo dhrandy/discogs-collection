@@ -47,24 +47,17 @@ Save `discogs-collection.html` to your computer. That's the only file you need. 
 
 Double-click the file, or drag it into any modern browser (Chrome, Safari, Firefox, Edge).
 
-### 3. Enter your Discogs username
+### 3. Enter your Discogs username and token
 
-On first launch you'll see a setup screen. Enter your Discogs username and click **Save**.
+On first launch you'll see a setup screen. Enter your Discogs username and API token (see below) and click **Save**.
 
-> Your username is saved to your browser's `localStorage` so you only need to enter it once.
+> Your username and token are saved to your browser's `localStorage` so you only need to enter them once.
 
 ---
 
-## API Token (Optional)
+## API Token (Required)
 
-The easiest way to use this app is to make your Discogs collection public — no API token needed. To do so:
-
-1. Log in to [discogs.com](https://www.discogs.com)
-2. Go to **Settings → Privacy**
-3. Enable **"Allow others to browse my collection"**
-4. Save your settings
-
-If you prefer to keep your collection private, you can use an API token instead:
+Discogs requires a personal access token for all API requests, so you'll need one before the app can load anything:
 
 1. Log in to [discogs.com](https://www.discogs.com)
 2. Go to **Settings → Developers**
@@ -94,7 +87,7 @@ Search, format pills, and genre filters all work together — for example, tap *
 
 ### Collection vs. Wantlist
 
-Use the tabs at the top to switch between your **Collection** and your **Wantlist**. Both show the same filters and sorting options. A token is only needed if your wantlist is private.
+Use the tabs at the top to switch between your **Collection** and your **Wantlist**. Both show the same filters and sorting options.
 
 ### Grid vs. Shelf View
 
