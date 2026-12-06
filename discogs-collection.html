@@ -431,11 +431,25 @@
     return t ? { "Authorization": "Discogs token=" + t } : {};
   }
 
+  // Discogs allows 60 req/min with a token. On 429, wait out the Retry-After
+  // window and retry instead of failing; after several tries, give up and let
+  // the caller show the error.
+  async function discogsFetch(url) {
+    const maxRetries = 5;
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(url, { headers: discogsAuthHeaders() });
+      if (res.status !== 429 || attempt >= maxRetries) return res;
+      const retryAfter = parseInt(res.headers.get("Retry-After"), 10);
+      const waitSec = Number.isFinite(retryAfter) ? retryAfter : Math.min(2 ** attempt * 5, 60);
+      await new Promise((resolve) => setTimeout(resolve, waitSec * 1000));
+    }
+  }
+
   async function fetchAllPages(baseURL) {
     let page = 1, all = [];
     while (true) {
       const sep = baseURL.includes("?") ? "&" : "?";
-      const res = await fetch(`${baseURL}${sep}page=${page}&per_page=100`, { headers: discogsAuthHeaders() });
+      const res = await discogsFetch(`${baseURL}${sep}page=${page}&per_page=100`);
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
       const data = await res.json();
       // Collection uses data.releases; wantlist uses data.wants
@@ -964,7 +978,7 @@
     if (detailsCache.has(releaseId)) { detailsEl.innerHTML = detailsCache.get(releaseId); return; }
     detailsEl.textContent = "Loading…";
     try {
-      const res = await fetch("https://api.discogs.com/releases/" + encodeURIComponent(releaseId), { headers: discogsAuthHeaders() });
+      const res = await discogsFetch("https://api.discogs.com/releases/" + encodeURIComponent(releaseId));
       if (!res.ok) throw new Error(res.status + " " + res.statusText);
       const data = await res.json();
       if (!data.tracklist || data.tracklist.length === 0) { detailsEl.textContent = "No tracklist available."; return; }
@@ -1079,7 +1093,7 @@
     loadingEl.className = "modal-loading"; loadingEl.textContent = "Loading tracklist…";
     container.appendChild(loadingEl);
     try {
-      const res = await fetch("https://api.discogs.com/releases/" + encodeURIComponent(releaseId), { headers: discogsAuthHeaders() });
+      const res = await discogsFetch("https://api.discogs.com/releases/" + encodeURIComponent(releaseId));
       if (!res.ok) throw new Error(res.status + " " + res.statusText);
       const data = await res.json();
       if (data.tracklist) detailsCache.set(releaseId + "_raw", data.tracklist);
